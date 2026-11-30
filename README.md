@@ -63,9 +63,10 @@ Click either status icon to see the detected devices and last check time.
 - **Refresh now** — Read both batteries now.
 - **Launch at login** — Start Logibat automatically when you sign in.
 - **Configure access…** — Open the access instructions.
+- **Hide disconnected devices** — Hide the icon of a device without a current reading. If no device has a reading, the dashed mouse icon stays so the menu remains reachable.
 - **Quit Logibat** — Stop the app.
 
-If the menu bar shows a dash, no current reading was available. Wake or switch on the device and refresh. Unavailable devices do not keep displaying an old percentage as if it were current. With more than one detected device of a type, the status item shows the lowest reported percentage.
+If a menu bar icon shows a dashed outline and no percentage, no current reading was available. Wake or switch on the device and refresh. Unavailable devices do not keep displaying an old percentage as if it were current. With more than one detected device of a type, the status item shows the lowest reported percentage.
 
 ## Permissions
 
