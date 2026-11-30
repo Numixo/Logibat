@@ -43,7 +43,11 @@ final class DeviceMonitor {
     }
 
     /// Receivers can lose their notification flag across sleep; ask again.
+    /// Treat them as unarmed until a reply confirms the flag, so a lost reply
+    /// falls back to the short poll instead of trusting stale state.
     func rearm() {
+        armed.removeAll()
+        onListeningChange?()
         receivers.forEach(requestFlags)
     }
 
