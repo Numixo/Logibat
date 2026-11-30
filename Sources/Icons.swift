@@ -2,7 +2,8 @@ import AppKit
 
 /// Template artwork shared by the menu bar and device rows.
 /// Shapes match the keyboard and mouse used in the project illustration.
-func deviceIcon(_ kind: String) -> NSImage {
+/// `absent` draws a dashed outline for a device without battery data.
+func deviceIcon(_ kind: String, absent: Bool = false) -> NSImage {
     let keyboard = kind == "keyboard"
     let size = keyboard ? NSSize(width: 24, height: 18) : NSSize(width: 15, height: 18)
     let image = NSImage(size: size, flipped: false) { rect in
@@ -17,6 +18,7 @@ func deviceIcon(_ kind: String) -> NSImage {
         let outline = NSBezierPath(roundedRect: NSRect(origin: .zero, size: artworkSize),
                                    xRadius: keyboard ? 4 : 10, yRadius: keyboard ? 4 : 10)
         outline.lineWidth = 2.5
+        if absent { outline.setLineDash([3, 2.5], count: 2, phase: 0) }
         outline.stroke()
         let details = NSBezierPath()
         details.lineWidth = 2.5

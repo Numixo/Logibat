@@ -7,6 +7,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var scanning = false
     private var lastScan = ScanResult()
     private var checkedAt: Date?
+    private var hideDisconnected: Bool {
+        get { UserDefaults.standard.bool(forKey: "hideDisconnected") }
+        set { UserDefaults.standard.set(newValue, forKey: "hideDisconnected") }
+    }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         guard NSRunningApplication.runningApplications(withBundleIdentifier: Bundle.main.bundleIdentifier ?? "nl.local.Logibat").count <= 1 else {
@@ -15,6 +19,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         // macOS places newly inserted status items to the left of earlier ones.
         for kind in ["mouse", "keyboard"] {
             let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+            // macOS persists visibility per item; show both until the first scan decides.
+            item.isVisible = true
             items[kind] = item
             item.button?.image = deviceIcon(kind)
             item.button?.imagePosition = .imageLeading
@@ -49,13 +55,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     private func render() {
+        let noneConnected = lastScan.readings.isEmpty
         for (kind, item) in items {
             let reading = lastScan.readings.filter { $0.kind == kind }.min { $0.percent < $1.percent }
-            let value = reading.map { "\($0.approximate ? "≈" : "")\($0.percent)%\($0.charging ? "ϟ" : "")" } ?? "—"
-            item.button?.title = " " + value
+            let value = reading.map { "\($0.approximate ? "≈" : "")\($0.percent)%\($0.charging ? "ϟ" : "")" }
+            item.button?.image = deviceIcon(kind, absent: reading == nil)
+            item.button?.imagePosition = value == nil ? .imageOnly : .imageLeading
+            item.button?.title = value.map { " " + $0 } ?? ""
             item.button?.contentTintColor = (reading?.percent ?? 100) <= 15 ? .systemOrange : nil
-            item.button?.toolTip = reading.map { "\($0.name): \(value)" } ?? "\(kind == "keyboard" ? "Keyboard" : "Mouse"): no battery data"
+            item.button?.toolTip = reading.map { "\($0.name): \(value ?? "")" } ?? "\(kind == "keyboard" ? "Keyboard" : "Mouse"): no battery data"
             item.button?.setAccessibilityLabel(item.button?.toolTip)
+            // Always keep one icon so the menu stays reachable.
+            item.isVisible = reading != nil || !hideDisconnected || (noneConnected && kind == "mouse")
         }
     }
 
@@ -86,6 +97,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let login = menu.addItem(withTitle: "Launch at login", action: #selector(toggleLogin), keyEquivalent: "")
         login.target = self
         login.state = SMAppService.mainApp.status == .enabled ? .on : .off
+        let hide = menu.addItem(withTitle: "Hide disconnected devices", action: #selector(toggleHide), keyEquivalent: "")
+        hide.target = self
+        hide.state = hideDisconnected ? .on : .off
         menu.addItem(.separator())
         let quit = menu.addItem(withTitle: "Quit Logibat", action: #selector(quit), keyEquivalent: "q")
         quit.target = self
@@ -113,6 +127,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             alert.informativeText = error.localizedDescription
             alert.runModal()
         }
+    }
+    @objc private func toggleHide() {
+        hideDisconnected.toggle()
+        render()
     }
     @objc private func quit() { NSApp.terminate(nil) }
 }
