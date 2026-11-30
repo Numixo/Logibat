@@ -124,6 +124,12 @@ final class HIDChannel {
     }
 }
 
+/// Unifying and Bolt receivers host up to six paired devices behind one interface.
+func isReceiver(_ productName: String) -> Bool {
+    let name = productName.lowercased()
+    return name.contains("receiver") || name.contains("bolt")
+}
+
 func scanBatteries() -> ScanResult {
     var result = ScanResult()
     let manager = IOHIDManagerCreate(kCFAllocatorDefault, IOOptionBits(kIOHIDOptionsTypeNone))
@@ -142,7 +148,7 @@ func scanBatteries() -> ScanResult {
         let service = IOHIDDeviceGetService(device)
         var entryID: UInt64 = 0
         IORegistryEntryGetRegistryEntryID(service, &entryID)
-        let receiver = name.lowercased().contains("receiver") || name.lowercased().contains("bolt")
+        let receiver = isReceiver(name)
         let slots: [UInt8] = receiver ? Array(1...6) + [0xFF] : [0xFF]
         for slot in slots {
             if let reading = channel.reading(slot, identity: "\(entryID)", fallbackName: name),

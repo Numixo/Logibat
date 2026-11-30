@@ -30,7 +30,7 @@ macOS may initially block a downloaded app because its developer cannot be verif
 ## Logitech keyboard and mouse battery monitoring
 
 - Shows separate keyboard and mouse icons with battery percentages.
-- Refreshes every two minutes, with another check after the Mac wakes up.
+- Updates within seconds when a device switches on or off, starts or stops charging, or reports a new battery level. A safety check runs every 10 minutes and after the Mac wakes up; if live updates are unavailable, it checks every two minutes instead.
 - Uses custom outline icons matching the project illustration.
 - Adds a charging indicator while a device is charging.
 - Highlights a low battery in orange at 15% or below.
