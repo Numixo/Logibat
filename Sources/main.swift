@@ -108,12 +108,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             let label = "\(reading.name) · \(reading.approximate ? "≈" : "")\(reading.percent)%\(reading.charging ? " · charging" : "")"
             let row = NSMenuItem(title: label, action: nil, keyEquivalent: "")
             row.image = deviceIcon(reading.kind)
+            row.submenu = detailsMenu(reading)
             menu.addItem(row)
-            if let details = powerDetails(reading) {
-                let detail = NSMenuItem(title: details, action: nil, keyEquivalent: "")
-                detail.indentationLevel = 1
-                menu.addItem(detail)
-            }
         }
         if let date = checkedAt {
             menu.addItem(withTitle: "Checked at \(date.formatted(date: .omitted, time: .shortened)) · \(monitor.listening ? "live updates" : "every 2 minutes")", action: nil, keyEquivalent: "")
@@ -132,16 +128,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         quit.target = self
     }
 
-    /// Unified Battery extras, shown as reported. Their values are undocumented, so any
-    /// non-zero value is shown as "yes" with the raw byte.
-    private func powerDetails(_ reading: BatteryReading) -> String? {
+    /// One line per detail, kept out of the main menu so it stays narrow.
+    /// Unified Battery extras are undocumented, so any non-zero value is shown as "yes" with the raw byte.
+    private func detailsMenu(_ reading: BatteryReading) -> NSMenu {
         let fields = [("External power", reading.externalPower),
                       ("Fast charging", reading.fastCharging),
                       ("Removable battery", reading.removableBattery)]
-        let parts = fields.compactMap { label, value in
-            value.map { "\(label): \($0 == 0 ? "no" : String(format: "yes (0x%02X)", $0))" }
-        }
-        return parts.isEmpty ? nil : parts.joined(separator: " · ")
+        let lines = ["Battery: \(reading.approximate ? "≈" : "")\(reading.percent)%",
+                     "Charging: \(reading.charging ? "yes" : "no")"]
+            + fields.compactMap { label, value in
+                value.map { "\(label): \($0 == 0 ? "no" : String(format: "yes (0x%02X)", $0))" }
+            }
+        let menu = NSMenu()
+        // Informational rows: enabled so they render in normal text instead of greyed out.
+        menu.autoenablesItems = false
+        for line in lines { menu.addItem(withTitle: line, action: nil, keyEquivalent: "") }
+        return menu
     }
 
     @objc private func openPermissions() {
