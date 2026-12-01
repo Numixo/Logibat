@@ -101,8 +101,10 @@ final class DeviceMonitor {
         }
         // HID++ 1.0 device connection (0x41) or disconnection (0x40) notification.
         let connection = bytes[2] == 0x40 || bytes[2] == 0x41
-        // HID++ 2.0 event: software ID 0. Replies to our scans carry 8...14; 0xFF is an error.
-        let event = bytes[0] == 0x11 && bytes[2] != 0xFF && bytes[3] & 0x0F == 0
+        // HID++ 2.0 event: software ID 0, in a long report or, for short payloads such as
+        // Battery Status (0x1000), a short one. Replies to our scans carry 8...14. Sub IDs
+        // 0x80 and up are register replies or errors (0xFF), not events.
+        let event = (bytes[0] == 0x10 || bytes[0] == 0x11) && bytes[2] < 0x80 && bytes[3] & 0x0F == 0
         guard connection || event else { return }
         log("event " + bytes.prefix(8).map { String(format: "%02X", $0) }.joined(separator: " "))
         onChange?()
