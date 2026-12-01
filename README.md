@@ -33,6 +33,7 @@ macOS may initially block a downloaded app because its developer cannot be verif
 - Updates within seconds when a device switches on or off, starts or stops charging, or reports a new battery level. A safety check runs every 10 minutes and after the Mac wakes up; if live updates are unavailable, it checks every two minutes instead.
 - Uses custom outline icons matching the project illustration.
 - Adds a charging indicator while a device is charging.
+- Lists extra power details in the menu when the device reports them: external power, fast charging, and removable battery.
 - Highlights a low battery in orange at 15% or below.
 - Offers a manual refresh and an optional launch-at-login setting.
 - Reads battery information directly using IOKit and Logitech HID++ 2.0.
